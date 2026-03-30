@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Frete</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f7f8fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e4e7ec;
+    padding: 28px 28px 24px;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .card-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1a1d23;
+    margin-bottom: 4px;
+  }
+
+  .card-subtitle {
+    font-size: 13px;
+    color: #7a808c;
+    margin-bottom: 22px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #5a6070;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    height: 42px;
+    border: 1.5px solid #e4e7ec;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 15px;
+    color: #1a1d23;
+    outline: none;
+    transition: border-color 0.15s;
+    background: #fafbfc;
+  }
+
+  input[type="text"]:focus {
+    border-color: #3b7de8;
+    background: #fff;
+  }
+
+  .btn-calc {
+    height: 42px;
+    padding: 0 20px;
+    background: #3b7de8;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .btn-calc:hover { background: #2f6ad4; }
+  .btn-calc:active { transform: scale(0.97); }
+  .btn-calc:disabled { background: #9db9f0; cursor: not-allowed; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #eef0f4;
+    margin: 18px 0;
+  }
+
+  .result-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .result-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: #f7f9fc;
+    border-radius: 10px;
+    border: 1px solid #e8ecf4;
+  }
+
+  .service-info { display: flex; flex-direction: column; gap: 2px; }
+
+  .service-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1d23;
+  }
+
+  .service-days {
+    font-size: 12px;
+    color: #7a808c;
+  }
+
+  .service-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a8a54;
+  }
+
+  .msg {
+    font-size: 13px;
+    text-align: center;
+    padding: 14px;
+    border-radius: 10px;
+  }
+
+  .msg-error { background: #fff1f1; color: #c0392b; border: 1px solid #f5c6c6; }
+  .msg-loading { background: #f0f4fd; color: #3b7de8; border: 1px solid #cdd9f5; }
+  .msg-empty { background: #f4f5f7; color: #7a808c; border: 1px solid #e4e7ec; }
+
+  .token-section {
+    margin-bottom: 18px;
+  }
+
+  .token-input {
+    width: 100%;
+    height: 42px;
+    border: 1.5px solid #e4e7ec;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 13px;
+    color: #1a1d23;
+    outline: none;
+    background: #fafbfc;
+    transition: border-color 0.15s;
+    font-family: monospace;
+  }
+
+  .token-input:focus { border-color: #3b7de8; background: #fff; }
+
+  .weight-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .weight-row input {
+    width: 90px;
+    flex: none;
+  }
+
+  .weight-unit {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    color: #7a808c;
+  }
+
+  .powered {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 11px;
+    color: #b0b6c2;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-title">Calcular Frete</div>
+  <div class="card-subtitle">Informe seu CEP para ver as opções de entrega</div>
+
+  <div class="token-section">
+    <label>Token Melhor Envios</label>
+    <input type="text" class="token-input" id="token" placeholder="Cole aqui seu token de acesso" autocomplete="off" />
+  </div>
+
+  <label>Peso do produto (kg)</label>
+  <div class="weight-row">
+    <input type="text" id="peso" value="0.5" />
+    <span class="weight-unit">kg</span>
+  </div>
+
+  <label>CEP de destino</label>
+  <div class="input-row">
+    <input type="text" id="cep" placeholder="00000-000" maxlength="9" />
+    <button class="btn-calc" id="btn" onclick="calcular()">Calcular</button>
+  </div>
+
+  <div id="resultado"></div>
+
+  <div class="powered">Powered by Melhor Envios API</div>
+</div>
+
+<script>
+const CEP_ORIGEM = "84990000";
+
+document.getElementById('cep').addEventListener('input', function() {
+  let v = this.value.replace(/\D/g, '');
+  if (v.length > 5) v = v.slice(0,5) + '-' + v.slice(5,8);
+  this.value = v;
+});
+
+document.getElementById('cep').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') calcular();
+});
+
+async function calcular() {
+  const token = document.getElementById('token').value.trim();
+  const cepRaw = document.getElementById('cep').value.replace(/\D/g, '');
+  const peso = parseFloat(document.getElementById('peso').value.replace(',', '.')) || 0.5;
+  const btn = document.getElementById('btn');
+  const res = document.getElementById('resultado');
+
+  if (!token) {
+    res.innerHTML = '<div class="msg msg-error">Informe o token do Melhor Envios.</div>';
+    return;
+  }
+  if (cepRaw.length !== 8) {
+    res.innerHTML = '<div class="msg msg-error">Informe um CEP válido com 8 dígitos.</div>';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '...';
+  res.innerHTML = '<div class="msg msg-loading">Consultando fretes, aguarde...</div>';
+
+  const body = {
+    from: { postal_code: CEP_ORIGEM },
+    to: { postal_code: cepRaw },
+    package: { height: 10, width: 15, length: 20, weight: peso }
+  };
+
+  try {
+    const resp = await fetch('https://www.melhorenvio.com.br/api/v2/me/shipment/calculate', {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token,
+        'User-Agent': 'Calculadora Frete Widget (contato@seusite.com.br)'
+      },
+      body: JSON.stringify(body)
+    });
+
+    const data = await resp.json();
+
+    if (!Array.isArray(data) || data.length === 0) {
+      res.innerHTML = '<div class="msg msg-empty">Nenhuma opção de frete encontrada para este CEP.</div>';
+      return;
+    }
+
+    const validos = data.filter(s => !s.error && s.price);
+
+    if (validos.length === 0) {
+      res.innerHTML = '<div class="msg msg-empty">Não há fretes disponíveis para este destino.</div>';
+      return;
+    }
+
+    validos.sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
+
+    const items = validos.map(s => {
+      const prazo = s.delivery_time ? `Entrega em ${s.delivery_time} dias úteis` : 'Prazo a confirmar';
+      const preco = parseFloat(s.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      return `
+        <div class="result-item">
+          <div class="service-info">
+            <span class="service-name">${s.name}</span>
+            <span class="service-days">${prazo}</span>
+          </div>
+          <span class="service-price">${preco}</span>
+        </div>`;
+    }).join('');
+
+    res.innerHTML = '<hr class="divider"><div class="result-list">' + items + '</div>';
+
+  } catch (err) {
+    res.innerHTML = '<div class="msg msg-error">Erro ao consultar a API. Verifique o token e tente novamente.</div>';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Calcular';
+  }
+}
+</script>
+</body>
+</html>
